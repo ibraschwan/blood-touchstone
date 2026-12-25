@@ -1,0 +1,84 @@
+/// Resonance, bandwidth and VSWR of one reflection (or transmission) parameter.
+namespace bnet
+
+@derive(Copy)
+pub struct Opts {
+    /// the parameter S(pi+1)(pj+1)
+    pub pi: u64,
+    pub pj: u64,
+    /// the band in Hz, both ends included
+    pub lo: f64,
+    pub hi: f64,
+    /// the bandwidth threshold in dB
+    pub thr: f64,
+}
+
+@derive(Copy, Eq, Show)
+pub enum Edge { None, Closed, OpenLow, OpenHigh, Open }
+
+pub fn edge_name(e: Edge) -> str {
+    match e {
+        Edge.None => "none",
+        Edge.Closed => "closed",
+        Edge.OpenLow => "open-low",
+        Edge.OpenHigh => "open-high",
+        Edge.Open => "open",
+    }
+}
+
+pub struct Report {
+    pub ports: u64,
+    pub points: u64,
+    pub band_points: u64,
+    pub f_res: f64,
+    pub min_db: f64,
+    pub vswr: f64,
+    pub edge: Edge,
+    pub f_lo: f64,
+    pub f_hi: f64,
+    pub bw: f64,
+}
+
+/// `20 log10 |s|` of a complex value.
+pub fn db(re: f64, im: f64) -> f64 { 10.0 * std.f64.log10(re * re + im * im) }
+
+pub fn vswr_of(mag: f64) -> f64 { if mag >= 1.0 { std.f64.INFINITY } else { (1.0 + mag) / (1.0 - mag) } }
+
+/// The frequency where the dB curve crosses `thr` between points `a` (above) and `b` (at or below).
+fn cross(f: Vec<f64>, v: Vec<f64>, a: u64, b: u64, thr: f64) -> f64 {
+    f[a] + (thr - v[a]) * (f[b] - f[a]) / (v[b] - v[a])
+}
+
+pub fn analyze(net: Net, o: Opts) -> Report fails { Bad } {
+    if o.pi >= net.ports || o.pj >= net.ports { fail Bad { msg: "S${o.pi + 1}${o.pj + 1} needs at least ${std.num.max(o.pi, o.pj) + 1} ports" } }
+    // the band's first and last index
+    let n = net.points()
+    let b0 = 0
+    while b0 < n && net.freq[b0] < o.lo { b0 += 1 }
+    let b1 = b0
+    while b1 < n && net.freq[b1] <= o.hi { b1 += 1 }
+    if b0 == b1 { fail Bad { msg: "no data points in the band" } }
+    let v: Vec<f64> = Vec.filled(n, 0.0)
+    let r = b0
+    for k in b0..b1 {
+        let (re, im) = net.at(k, o.pi, o.pj)
+        v[k] = db(re, im)
+        if v[k] < v[r] { r = k }
+    }
+    let (re, im) = net.at(r, o.pi, o.pj)
+    let rep = Report { ports: net.ports, points: n, band_points: b1 - b0, f_res: net.freq[r], min_db: v[r],
+                       vswr: if o.pi == o.pj { vswr_of(std.f64.sqrt(re * re + im * im)) } else { std.f64.NAN }, edge: Edge.None,
+                       f_lo: std.f64.NAN, f_hi: std.f64.NAN, bw: 0.0 }
+    if v[r] > o.thr { return rep }
+    let a = r
+    while a > b0 && v[a - 1] <= o.thr { a -= 1 }
+    let z = r
+    while z + 1 < b1 && v[z + 1] <= o.thr { z += 1 }
+    let open_lo = a == b0
+    let open_hi = z + 1 == b1
+    rep.f_lo = if open_lo { net.freq[b0] } else { cross(net.freq, v, a - 1, a, o.thr) }
+    rep.f_hi = if open_hi { net.freq[b1 - 1] } else { cross(net.freq, v, z + 1, z, o.thr) }
+    rep.bw = rep.f_hi - rep.f_lo
+    rep.edge = if open_lo && open_hi { Edge.Open } else if open_lo { Edge.OpenLow } else if open_hi { Edge.OpenHigh } else { Edge.Closed }
+    rep
+}

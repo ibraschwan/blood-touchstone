@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""blood-net benchmark: resonance, -10 dB bandwidth and VSWR for 5,000, 50,000 and 100,000
+one-port Touchstone files (1,001 points each), written as one CSV.
+
+Usage: benchmarks/run [--data DIR] [--numpy-python PATH] [--runs 10] [--runs-large 3] [--runs-huge 2]
+Needs: ./blood-net, python3, and a Python with NumPy for the NumPy contenders (by default the one
+in the Codex runtime, if present). scikit-rf isn't installed, so it isn't measured.
+Checked: every CSV has the same rows as blood-net's, numbers equal to a relative 1e-9.
+"""
+import argparse
+import csv
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import benchlib as bl  # noqa: E402
+
+DEFAULT_NP = os.path.expanduser("~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3")
+NUMS = ("resonance_hz", "min_db", "vswr", "f_low_hz", "f_high_hz", "bandwidth_hz")
+ref = {}
+
+
+def same_rows(path, key):
+    def check(_):
+        rows = list(csv.DictReader(open(path)))
+        if key not in ref:
+            ref[key] = rows
+            return "" if rows else "empty"
+        want = ref[key]
+        if len(rows) != len(want):
+            return f"{len(rows)} rows, expected {len(want)}"
+        for a, b in zip(rows, want):
+            if a["file"] != b["file"] or a["edge"] != b["edge"] or a["points"] != b["points"]:
+                return f"row differs: {a['file']}"
+            for k in NUMS:
+                if not a[k] or not b[k]:
+                    if a[k] != b[k]:
+                        return f"{a['file']}: {k} {a[k]!r} vs {b[k]!r}"
+                    continue
+                x, y = float(a[k]), float(b[k])
+                if not (x == y or abs(x - y) <= 1e-9 * max(abs(x), abs(y))):
+                    return f"{a['file']}: {k} {x} vs {y}"
+        return ""
+    return check
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=os.environ.get("BENCH_DATA", os.path.join(HERE, "data")))
+    ap.add_argument("--numpy-python", default=DEFAULT_NP)
+    ap.add_argument("--runs", type=int, default=10)
+    ap.add_argument("--runs-large", type=int, default=3)
+    ap.add_argument("--runs-huge", type=int, default=2)
+    ap.add_argument("--timeout", type=float, default=900)
+    a = ap.parse_args()
+    subprocess.run([sys.executable, os.path.join(HERE, "generate-data"), a.data], check=True)
+    bn = os.path.join(ROOT, "blood-net")
+    comp = os.path.join(HERE, "competitors")
+    have_np = os.path.exists(a.numpy_python) and subprocess.run([a.numpy_python, "-c", "import numpy"]).returncode == 0
+    tmp = tempfile.mkdtemp(prefix="bnet-bench-")
+    o = lambda n: os.path.join(tmp, n)  # noqa: E731
+    cases = []
+    for files, runs in ((5000, a.runs), (50000, a.runs_large), (100000, a.runs_huge)):
+        dirs = [os.path.join(a.data, f"s{d:02d}") for d in range(files // 5000)]
+        k = str(files)
+        cmds = [
+            bl.Cmd("blood-net", [bn] + dirs + ["-o", o("b.csv")], check=same_rows(o("b.csv"), k), timeout_s=a.timeout),
+            bl.Cmd("blood-net (1 thread)", [bn] + dirs + ["-o", o("b1.csv")], env={"BLOOD_THREADS": "1"},
+                   check=same_rows(o("b1.csv"), k), timeout_s=a.timeout),
+        ]
+        if have_np:
+            npy = [a.numpy_python, os.path.join(comp, "np_net.py")] + dirs
+            cmds.append(bl.Cmd("numpy, 1 process", npy + ["-o", o("n1.csv")], check=same_rows(o("n1.csv"), k), timeout_s=a.timeout))
+            cmds.append(bl.Cmd("numpy, 10 processes", npy + ["-o", o("n10.csv"), "--jobs", "10"],
+                               check=same_rows(o("n10.csv"), k), timeout_s=a.timeout))
+        cmds.append(bl.Cmd("python stdlib", [sys.executable, os.path.join(comp, "py_net.py")] + dirs + ["-o", o("p.csv")],
+                           check=same_rows(o("p.csv"), k), timeout_s=a.timeout))
+        cases.append(bl.run_suite(f"{files} files × 1,001 points (S11 resonance, -10 dB bandwidth, VSWR)", cmds, runs=runs))
+    extra = {"numpy": [a.numpy_python, "-c", "import numpy, sys; print('numpy', numpy.__version__, 'python', sys.version.split()[0])"]} if have_np else {}
+    env = bl.environment(extra)
+    pre = ("Every tool reads the same one-port Touchstone files (a third each in RI, MA and DB) from the page cache and "
+           "writes one CSV row per file. Every CSV had the same rows as blood-net's, numbers equal to a relative 1e-9. "
+           "scikit-rf isn't installed and wasn't measured.\n")
+    bl.write_results(os.path.join(HERE, "results"), "blood-net", env, cases, pre)
+    print("\nwrote benchmarks/results/latest.md")
+
+
+if __name__ == "__main__":
+    main()

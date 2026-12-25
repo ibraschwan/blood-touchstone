@@ -1,0 +1,221 @@
+/// A Touchstone reader for S-parameter files: version 1.x (`.s1p`, `.s2p`, ... `.sNp`) and
+/// version 2.0 with the full matrix format.
+namespace bnet
+
+@derive(Show)
+pub struct Bad { pub msg: str }
+
+@derive(Copy, Eq, Show)
+pub enum Fmt { Ri, Ma, Db }
+
+/// The network data, with every value converted to real/imaginary pairs.
+pub struct Net {
+    pub ports: u64,
+    pub z0: f64,
+    pub fmt: Fmt,
+    pub version2: bool,
+    /// Hz
+    pub freq: Vec<f64>,
+    /// per point `ports * ports` complex values in row-major order (S11, S12, ..., S21, ...),
+    /// each as re, im
+    pub s: Vec<f64>,
+}
+
+pub fn Net.points(n: Net) -> u64 { n.freq.len() }
+
+/// The real and imaginary part of S(i+1)(j+1) at point `k`.
+pub fn Net.at(n: Net, k: u64, i: u64, j: u64) -> (f64, f64) {
+    let o = ((k * n.ports + i) * n.ports + j) * 2
+    (n.s[o], n.s[o + 1])
+}
+
+fn lower(c: u8) -> u8 { if c >= 'A' && c <= 'Z' { c + 32 } else { c } }
+
+fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\r' || c == '\x0c' || c == '\x0b' }
+
+fn eq_nocase(a: [u8], b: str) -> bool {
+    let bb: [u8] = b
+    if a.len() != bb.len() { return false }
+    for i in 0..a.len() { if lower(a[i]) != bb[i] { return false } }
+    true
+}
+
+/// The port count in a file name ending in `.sNp` (any case), or 0.
+pub fn ports_from_name(name: [u8]) -> u64 {
+    let e = name.len()
+    let i = e
+    while i > 0 && name[i - 1] != '.' { i -= 1 }
+    if i == 0 || e - i < 3 || lower(name[i]) != 's' || lower(name[e - 1]) != 'p' { return 0 }
+    let n: u64 = 0
+    for k in i + 1..e - 1 {
+        let c = name[k]
+        if c < '0' || c > '9' || n > 100 { return 0 }
+        n = n * 10 + (c - '0').to_u64()
+    }
+    n
+}
+
+/// The next whitespace-separated token in `d[at..end]`, as (start, end); start == end when none.
+fn token(d: [u8], from: u64, end: u64) -> (u64, u64) {
+    let at = from
+    while at < end && is_space(d[at]) { at += 1 }
+    let s = at
+    while at < end && !is_space(d[at]) { at += 1 }
+    (s, at)
+}
+
+fn num(d: [u8], a: u64, b: u64, line: u64) -> f64 fails { Bad } {
+    std.num.parse_f64_bytes(d[a..b]) catch {
+        std.Malformed { .. } => { fail Bad { msg: "line $line: not a number: ${std.text.from_utf8_lossy(d[a..b])}" } },
+    }
+}
+
+fn whole(d: [u8], a: u64, b: u64, line: u64) -> u64 fails { Bad } {
+    std.num.parse_u64(std.text.from_utf8_lossy(d[a..b])) catch {
+        _ => { fail Bad { msg: "line $line: not a whole number: ${std.text.from_utf8_lossy(d[a..b])}" } },
+    }
+}
+
+pub const DEG: f64 = 0.017453292519943295
+
+/// Reads a Touchstone file. `name_ports` is the port count from the file name (0 if unknown);
+/// a version 2.0 file gives its own.
+pub fn parse(d: [u8], name_ports: u64) -> Net fails { Bad } {
+    let unit: f64 = 1000000000.0
+    let net = Net { ports: name_ports, z0: 50.0, fmt: Fmt.Ma, version2: false, freq: Vec.new(), s: Vec.new() }
+    let seen_option = false
+    let order12 = false
+    let in_data = true
+    let want_freqs: u64 = 0
+    let ended = false
+    let first_content = true
+    let cur: Vec<f64> = Vec.new()
+    let per: u64 = 0
+    let line: u64 = 0
+    let at: u64 = 0
+    while at < d.len() && !ended {
+        let ls = at
+        let le0 = std.bytes.next_line(d, mut at)
+        line += 1
+        let le = std.bytes.find_byte(d, ls, le0, '!')
+        let p = ls
+        while p < le && is_space(d[p]) { p += 1 }
+        if p == le { continue }
+        if d[p] == '[' {
+            let q = std.bytes.find_byte(d, p, le, ']')
+            if q >= le { fail Bad { msg: "line $line: unclosed [keyword]" } }
+            let kw = d[p + 1..q]
+            let (a, b) = token(d, q + 1, le)
+            if first_content {
+                if !eq_nocase(kw, "version") { fail Bad { msg: "line $line: a keyword before [Version]" } }
+                let v = std.text.from_utf8_lossy(d[a..b])
+                if !v.starts_with("2.") { fail Bad { msg: "line $line: unsupported version $v" } }
+                net.version2 = true
+                in_data = false
+            } else if !net.version2 {
+                fail Bad { msg: "line $line: [keyword] in a version 1 file" }
+            } else if eq_nocase(kw, "number of ports") {
+                net.ports = whole(d, a, b, line)?
+                if net.ports == 0 || net.ports > 99 { fail Bad { msg: "line $line: bad port count" } }
+            } else if eq_nocase(kw, "two-port data order") {
+                let v = d[a..b]
+                if v == std.bytes.of_str("12_21") { order12 = true } else if v == std.bytes.of_str("21_12") { order12 = false }
+                else { fail Bad { msg: "line $line: bad [Two-Port Data Order]" } }
+            } else if eq_nocase(kw, "number of frequencies") {
+                want_freqs = whole(d, a, b, line)?
+            } else if eq_nocase(kw, "matrix format") {
+                if !eq_nocase(d[a..b], "full") { fail Bad { msg: "line $line: only [Matrix Format] Full is supported" } }
+            } else if eq_nocase(kw, "mixed-mode order") {
+                fail Bad { msg: "line $line: mixed-mode data is not supported" }
+            } else if eq_nocase(kw, "network data") {
+                if net.ports == 0 { fail Bad { msg: "line $line: [Network Data] before [Number of Ports]" } }
+                in_data = true
+            } else if eq_nocase(kw, "noise data") || eq_nocase(kw, "end") {
+                ended = true
+            }
+            first_content = false
+            continue
+        }
+        first_content = false
+        if d[p] == '#' {
+            if seen_option { continue }
+            seen_option = true
+            let t = p + 1
+            loop {
+                let (a, b) = token(d, t, le)
+                if a == b { break }
+                t = b
+                let w = d[a..b]
+                if eq_nocase(w, "hz") { unit = 1.0 }
+                else if eq_nocase(w, "khz") { unit = 1000.0 }
+                else if eq_nocase(w, "mhz") { unit = 1000000.0 }
+                else if eq_nocase(w, "ghz") { unit = 1000000000.0 }
+                else if eq_nocase(w, "s") { }
+                else if eq_nocase(w, "y") || eq_nocase(w, "z") || eq_nocase(w, "h") || eq_nocase(w, "g") {
+                    fail Bad { msg: "line $line: only S-parameters are supported" }
+                }
+                else if eq_nocase(w, "ri") { net.fmt = Fmt.Ri }
+                else if eq_nocase(w, "ma") { net.fmt = Fmt.Ma }
+                else if eq_nocase(w, "db") { net.fmt = Fmt.Db }
+                else if eq_nocase(w, "r") {
+                    let (c, e) = token(d, t, le)
+                    if c == e { fail Bad { msg: "line $line: R without a value" } }
+                    net.z0 = num(d, c, e, line)?
+                    t = e
+                } else { fail Bad { msg: "line $line: unknown option ${std.text.from_utf8_lossy(w)}" } }
+            }
+            continue
+        }
+        if !in_data { continue }
+        if net.ports == 0 { fail Bad { msg: "unknown port count: name the file .sNp" } }
+        if per == 0 { per = 1 + 2 * net.ports * net.ports }
+        let t = p
+        loop {
+            let (a, b) = token(d, t, le)
+            if a == b { break }
+            t = b
+            let v = num(d, a, b, line)?
+            // version 1 two-port files may end with noise data: a line starting at a lower frequency
+            if cur.len() == 0 && !net.version2 && net.ports == 2 && net.freq.len() > 0 && v * unit <= net.freq[net.freq.len() - 1] {
+                ended = true
+                break
+            }
+            cur.push(v)
+            if cur.len() == per {
+                push_point(mut net, cur, unit, order12, line)?
+                cur.clear()
+            }
+        }
+    }
+    if cur.len() > 0 { fail Bad { msg: "incomplete data point at the end (${cur.len()} of $per values)" } }
+    if net.freq.len() == 0 { fail Bad { msg: "no network data" } }
+    if net.version2 && want_freqs > 0 && want_freqs != net.freq.len() {
+        fail Bad { msg: "[Number of Frequencies] says $want_freqs, found ${net.freq.len()}" }
+    }
+    net
+}
+
+fn push_point(mut net: Net, cur: Vec<f64>, unit: f64, order12: bool, line: u64) fails { Bad } {
+    let f = cur[0] * unit
+    if net.freq.len() > 0 && f <= net.freq[net.freq.len() - 1] { fail Bad { msg: "line $line: frequencies must increase" } }
+    net.freq.push(f)
+    let n = net.ports
+    for i in 0..n {
+        for j in 0..n {
+            // file order is row-major, except version 1 (and 21_12) two-port data: S11 S21 S12 S22
+            let (fi, fj) = if n == 2 && !order12 { (j, i) } else { (i, j) }
+            let o = 1 + 2 * (fi * n + fj)
+            let a = cur[o]
+            let b = cur[o + 1]
+            if net.fmt == Fmt.Ri {
+                net.s.push(a)
+                net.s.push(b)
+            } else {
+                let m = if net.fmt == Fmt.Ma { a } else { std.f64.pow(10.0, a / 20.0) }
+                let r = b * DEG
+                net.s.push(m * std.f64.cos(r))
+                net.s.push(m * std.f64.sin(r))
+            }
+        }
+    }
+}

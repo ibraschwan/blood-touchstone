@@ -1,0 +1,36 @@
+$ blood-net antenna.s1p
+file              antenna.s1p
+ports, points     1, 1001 (1001 in band)
+resonance         28.416 GHz
+minimum S11       -30.19 dB
+return loss       30.19 dB
+VSWR              1.064
+bandwidth         4.268 GHz  (26.366 GHz to 30.634 GHz at -10.0 dB)
+fractional bw     15.02 %
+
+$ blood-net antenna.s1p --band 23GHz:33GHz --threshold -15dB
+file              antenna.s1p
+ports, points     1, 1001 (625 in band)
+resonance         28.416 GHz
+minimum S11       -30.19 dB
+return loss       30.19 dB
+VSWR              1.064
+bandwidth         2.289 GHz  (27.298 GHz to 29.588 GHz at -15.0 dB)
+fractional bw     8.06 %
+
+$ blood-net filter.s2p --param S21 --threshold -3dB
+file              filter.s2p
+ports, points     2, 401 (401 in band)
+resonance         2.450 GHz
+minimum S21       -22.61 dB
+bandwidth         535.514 MHz  (2.197 GHz to 2.732 GHz at -3.0 dB)
+fractional bw     21.86 %
+
+$ blood-net . --csv
+file,ports,points,band_points,resonance_hz,min_db,vswr,f_low_hz,f_high_hz,bandwidth_hz,edge,error
+./antenna.s1p,1,1001,1001,28416000000.0,-30.191255999999996,1.0638430865070259,26366099394.559017,30633905944.5276,4267806549.968582,closed,
+./filter.s2p,2,401,401,1500000000.0,-14.226930149623971,1.482562656749696,1500000000.0,1819949096.2016146,319949096.2016146,open-low,
+
+$ blood-net . --json
+[{"file":"./antenna.s1p","ports":1,"points":1001,"band_points":1001,"resonance_hz":28416000000.0,"min_db":-30.191255999999996,"vswr":1.0638430865070259,"f_low_hz":26366099394.559017,"f_high_hz":30633905944.5276,"bandwidth_hz":4267806549.968582,"edge":"closed"},
+{"file":"./filter.s2p","ports":2,"points":401,"band_points":401,"resonance_hz":1500000000.0,"min_db":-14.226930149623971,"vswr":1.482562656749696,"f_low_hz":1500000000.0,"f_high_hz":1819949096.2016146,"bandwidth_hz":319949096.2016146,"edge":"open-low"}]

@@ -1,0 +1,921 @@
+{
+ "environment": {
+  "date_utc": "2026-12-25T11:44:56Z",
+  "load_average_1_5_15min": "5.26 6.53 6.55",
+  "os": "Darwin 27.0.0 arm64",
+  "python": "3.9.6",
+  "blood": "blood 0.0.22 (#609f4152, store vintage #97d9c993)",
+  "cpu": "Apple M5",
+  "cores": "10",
+  "ram_bytes": "34359738368",
+  "numpy": "numpy 2.3.5 python 3.12.16"
+ },
+ "cases": [
+  {
+   "case": "5000 files \u00d7 1,001 points (S11 resonance, -10 dB bandwidth, VSWR)",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-net",
+     "argv": "./blood-net $DATA/net/s00 -o $TMP/bnet-bench-8di47xk8/b.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.11085104200000018,
+       "user_s": 0.413167,
+       "sys_s": 0.300635,
+       "cpu_s": 0.713802,
+       "maxrss_bytes": 8011776.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10009049999999675,
+       "user_s": 0.420298,
+       "sys_s": 0.292244,
+       "cpu_s": 0.712542,
+       "maxrss_bytes": 8863744.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10255799999999837,
+       "user_s": 0.412659,
+       "sys_s": 0.34135299999999996,
+       "cpu_s": 0.7540119999999999,
+       "maxrss_bytes": 8667136.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10677416700000464,
+       "user_s": 0.421101,
+       "sys_s": 0.38142499999999996,
+       "cpu_s": 0.802526,
+       "maxrss_bytes": 8716288.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09998283300000566,
+       "user_s": 0.42167499999999997,
+       "sys_s": 0.33621999999999996,
+       "cpu_s": 0.757895,
+       "maxrss_bytes": 8863744.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09539087499999965,
+       "user_s": 0.443499,
+       "sys_s": 0.180771,
+       "cpu_s": 0.62427,
+       "maxrss_bytes": 8912896.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10852529200000305,
+       "user_s": 0.421495,
+       "sys_s": 0.36763399999999996,
+       "cpu_s": 0.789129,
+       "maxrss_bytes": 8863744.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09934070900000336,
+       "user_s": 0.41980799999999996,
+       "sys_s": 0.27355999999999997,
+       "cpu_s": 0.693368,
+       "maxrss_bytes": 8978432.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.11798920799999735,
+       "user_s": 0.414962,
+       "sys_s": 0.254189,
+       "cpu_s": 0.669151,
+       "maxrss_bytes": 8929280.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09429979200000105,
+       "user_s": 0.42346,
+       "sys_s": 0.230061,
+       "cpu_s": 0.653521,
+       "maxrss_bytes": 8830976.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.10132424999999756,
+     "min_wall_s": 0.09429979200000105,
+     "max_wall_s": 0.11798920799999735,
+     "median_cpu_s": 0.713172,
+     "peak_rss_mb": 8.5625
+    },
+    {
+     "name": "blood-net (1 thread)",
+     "argv": "./blood-net $DATA/net/s00 -o $TMP/bnet-bench-8di47xk8/b1.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.43277449999999984,
+       "user_s": 0.293445,
+       "sys_s": 0.095762,
+       "cpu_s": 0.389207,
+       "maxrss_bytes": 5931008.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.3911810419999995,
+       "user_s": 0.2762,
+       "sys_s": 0.102217,
+       "cpu_s": 0.378417,
+       "maxrss_bytes": 5947392.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.3458527500000024,
+       "user_s": 0.261883,
+       "sys_s": 0.070964,
+       "cpu_s": 0.332847,
+       "maxrss_bytes": 5931008.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.33576808299999783,
+       "user_s": 0.255981,
+       "sys_s": 0.06962299999999999,
+       "cpu_s": 0.325604,
+       "maxrss_bytes": 5931008.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.33241491700000125,
+       "user_s": 0.254198,
+       "sys_s": 0.068364,
+       "cpu_s": 0.32256199999999996,
+       "maxrss_bytes": 5931008.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.35307724999999834,
+       "user_s": 0.271848,
+       "sys_s": 0.071438,
+       "cpu_s": 0.343286,
+       "maxrss_bytes": 5865472.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.3977916669999999,
+       "user_s": 0.274712,
+       "sys_s": 0.104446,
+       "cpu_s": 0.379158,
+       "maxrss_bytes": 5931008.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.35959700000000083,
+       "user_s": 0.267358,
+       "sys_s": 0.0823,
+       "cpu_s": 0.34965799999999997,
+       "maxrss_bytes": 5931008.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.3793427499999922,
+       "user_s": 0.28362499999999996,
+       "sys_s": 0.082523,
+       "cpu_s": 0.366148,
+       "maxrss_bytes": 6094848.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.3477963750000015,
+       "user_s": 0.264632,
+       "sys_s": 0.072976,
+       "cpu_s": 0.33760799999999996,
+       "maxrss_bytes": 5865472.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.3563371249999996,
+     "min_wall_s": 0.33241491700000125,
+     "max_wall_s": 0.43277449999999984,
+     "median_cpu_s": 0.346472,
+     "peak_rss_mb": 5.8125
+    },
+    {
+     "name": "numpy, 1 process",
+     "argv": "~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 ./benchmarks/competitors/np_net.py $DATA/net/s00 -o $TMP/bnet-bench-8di47xk8/n1.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 1.677998167000001,
+       "user_s": 1.56544,
+       "sys_s": 0.100383,
+       "cpu_s": 1.665823,
+       "maxrss_bytes": 30031872.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.8675597499999999,
+       "user_s": 1.664278,
+       "sys_s": 0.16047799999999998,
+       "cpu_s": 1.8247559999999998,
+       "maxrss_bytes": 29966336.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.5843755000000002,
+       "user_s": 1.472909,
+       "sys_s": 0.10011199999999999,
+       "cpu_s": 1.573021,
+       "maxrss_bytes": 29786112.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.6538877079999992,
+       "user_s": 1.5544,
+       "sys_s": 0.093655,
+       "cpu_s": 1.648055,
+       "maxrss_bytes": 30031872.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.6060309169999982,
+       "user_s": 1.49186,
+       "sys_s": 0.10700899999999999,
+       "cpu_s": 1.5988689999999999,
+       "maxrss_bytes": 30015488.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.8982349589999998,
+       "user_s": 1.643911,
+       "sys_s": 0.142754,
+       "cpu_s": 1.786665,
+       "maxrss_bytes": 29917184.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.612733458000001,
+       "user_s": 1.490693,
+       "sys_s": 0.11123699999999999,
+       "cpu_s": 1.60193,
+       "maxrss_bytes": 30031872.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.7983525839999999,
+       "user_s": 1.659174,
+       "sys_s": 0.120324,
+       "cpu_s": 1.779498,
+       "maxrss_bytes": 29966336.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.7387847079999972,
+       "user_s": 1.615466,
+       "sys_s": 0.112201,
+       "cpu_s": 1.727667,
+       "maxrss_bytes": 29966336.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.614957167,
+       "user_s": 1.494017,
+       "sys_s": 0.108529,
+       "cpu_s": 1.602546,
+       "maxrss_bytes": 30064640.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 1.6659429375,
+     "min_wall_s": 1.5843755000000002,
+     "max_wall_s": 1.8982349589999998,
+     "median_cpu_s": 1.656939,
+     "peak_rss_mb": 28.671875
+    },
+    {
+     "name": "numpy, 10 processes",
+     "argv": "~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 ./benchmarks/competitors/np_net.py $DATA/net/s00 -o $TMP/bnet-bench-8di47xk8/n10.csv --jobs 10",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.48354250000000043,
+       "user_s": 2.861919,
+       "sys_s": 0.45226,
+       "cpu_s": 3.3141789999999998,
+       "maxrss_bytes": 31096832.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.49575541699999803,
+       "user_s": 2.880067,
+       "sys_s": 0.424425,
+       "cpu_s": 3.3044919999999998,
+       "maxrss_bytes": 31440896.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.46403108300000184,
+       "user_s": 2.948647,
+       "sys_s": 0.401202,
+       "cpu_s": 3.349849,
+       "maxrss_bytes": 31129600.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5191327090000009,
+       "user_s": 2.935294,
+       "sys_s": 0.399825,
+       "cpu_s": 3.3351189999999997,
+       "maxrss_bytes": 31391744.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.4562033750000012,
+       "user_s": 2.870619,
+       "sys_s": 0.40562899999999996,
+       "cpu_s": 3.276248,
+       "maxrss_bytes": 31211520.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.722101834,
+       "user_s": 2.92927,
+       "sys_s": 0.46147099999999996,
+       "cpu_s": 3.390741,
+       "maxrss_bytes": 31375360.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.4266727079999981,
+       "user_s": 2.827996,
+       "sys_s": 0.408769,
+       "cpu_s": 3.236765,
+       "maxrss_bytes": 31178752.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5031714590000007,
+       "user_s": 2.994903,
+       "sys_s": 0.424542,
+       "cpu_s": 3.4194449999999996,
+       "maxrss_bytes": 31440896.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.499054000000001,
+       "user_s": 2.938968,
+       "sys_s": 0.427537,
+       "cpu_s": 3.366505,
+       "maxrss_bytes": 31162368.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5861698329999996,
+       "user_s": 2.909766,
+       "sys_s": 0.480993,
+       "cpu_s": 3.390759,
+       "maxrss_bytes": 31375360.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.4974047084999995,
+     "min_wall_s": 0.4266727079999981,
+     "max_wall_s": 0.722101834,
+     "median_cpu_s": 3.342484,
+     "peak_rss_mb": 29.984375
+    },
+    {
+     "name": "python stdlib",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_net.py $DATA/net/s00 -o $TMP/bnet-bench-8di47xk8/p.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 4.25863975,
+       "user_s": 4.035688,
+       "sys_s": 0.159634,
+       "cpu_s": 4.195322,
+       "maxrss_bytes": 12140544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.281165832999999,
+       "user_s": 4.022261,
+       "sys_s": 0.169542,
+       "cpu_s": 4.191803,
+       "maxrss_bytes": 11812864.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.250612874999998,
+       "user_s": 4.077585,
+       "sys_s": 0.151825,
+       "cpu_s": 4.22941,
+       "maxrss_bytes": 11812864.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.136096125000002,
+       "user_s": 3.938763,
+       "sys_s": 0.150299,
+       "cpu_s": 4.089062,
+       "maxrss_bytes": 12156928.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.382904875000001,
+       "user_s": 4.161845,
+       "sys_s": 0.173015,
+       "cpu_s": 4.33486,
+       "maxrss_bytes": 12091392.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.511323334000004,
+       "user_s": 4.192943,
+       "sys_s": 0.209555,
+       "cpu_s": 4.402498,
+       "maxrss_bytes": 12140544.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 3.9740331249999983,
+       "user_s": 3.834243,
+       "sys_s": 0.122357,
+       "cpu_s": 3.9566,
+       "maxrss_bytes": 11845632.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.086356917000003,
+       "user_s": 3.924645,
+       "sys_s": 0.142417,
+       "cpu_s": 4.067062,
+       "maxrss_bytes": 11943936.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.183713959000002,
+       "user_s": 3.976909,
+       "sys_s": 0.161711,
+       "cpu_s": 4.13862,
+       "maxrss_bytes": 11960320.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 4.045105708000008,
+       "user_s": 3.870159,
+       "sys_s": 0.14740799999999998,
+       "cpu_s": 4.017567,
+       "maxrss_bytes": 11845632.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 4.217163417,
+     "min_wall_s": 3.9740331249999983,
+     "max_wall_s": 4.511323334000004,
+     "median_cpu_s": 4.1652115,
+     "peak_rss_mb": 11.59375
+    }
+   ]
+  },
+  {
+   "case": "50000 files \u00d7 1,001 points (S11 resonance, -10 dB bandwidth, VSWR)",
+   "runs": 3,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-net",
+     "argv": "./blood-net $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 -o $TMP/bnet-bench-8di47xk8/b.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.984689000000003,
+       "user_s": 3.985916,
+       "sys_s": 3.170556,
+       "cpu_s": 7.156472,
+       "maxrss_bytes": 37371904.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.017075707999993,
+       "user_s": 4.036906,
+       "sys_s": 2.941004,
+       "cpu_s": 6.97791,
+       "maxrss_bytes": 37289984.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 1.7396955840000032,
+       "user_s": 3.5112229999999998,
+       "sys_s": 2.470618,
+       "cpu_s": 5.981840999999999,
+       "maxrss_bytes": 37568512.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 1.017075707999993,
+     "min_wall_s": 0.984689000000003,
+     "max_wall_s": 1.7396955840000032,
+     "median_cpu_s": 6.97791,
+     "peak_rss_mb": 35.828125
+    },
+    {
+     "name": "blood-net (1 thread)",
+     "argv": "./blood-net $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 -o $TMP/bnet-bench-8di47xk8/b1.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 3.519725041000015,
+       "user_s": 2.599654,
+       "sys_s": 0.885381,
+       "cpu_s": 3.485035,
+       "maxrss_bytes": 34947072.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 3.464964708999986,
+       "user_s": 2.548342,
+       "sys_s": 0.8879819999999999,
+       "cpu_s": 3.436324,
+       "maxrss_bytes": 34930688.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 3.588340125000002,
+       "user_s": 2.574813,
+       "sys_s": 0.948904,
+       "cpu_s": 3.5237169999999995,
+       "maxrss_bytes": 35078144.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 3.519725041000015,
+     "min_wall_s": 3.464964708999986,
+     "max_wall_s": 3.588340125000002,
+     "median_cpu_s": 3.485035,
+     "peak_rss_mb": 33.453125
+    },
+    {
+     "name": "numpy, 1 process",
+     "argv": "~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 ./benchmarks/competitors/np_net.py $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 -o $TMP/bnet-bench-8di47xk8/n1.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 16.27232429199998,
+       "user_s": 15.103579,
+       "sys_s": 1.083783,
+       "cpu_s": 16.187362,
+       "maxrss_bytes": 39436288.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 15.012659999999983,
+       "user_s": 13.978245,
+       "sys_s": 0.995189,
+       "cpu_s": 14.973434,
+       "maxrss_bytes": 39796736.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 16.114443250000022,
+       "user_s": 14.808022,
+       "sys_s": 1.14009,
+       "cpu_s": 15.948112,
+       "maxrss_bytes": 39813120.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 16.114443250000022,
+     "min_wall_s": 15.012659999999983,
+     "max_wall_s": 16.27232429199998,
+     "median_cpu_s": 15.948112,
+     "peak_rss_mb": 37.96875
+    },
+    {
+     "name": "numpy, 10 processes",
+     "argv": "~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 ./benchmarks/competitors/np_net.py $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 -o $TMP/bnet-bench-8di47xk8/n10.csv --jobs 10",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 3.070547915999981,
+       "user_s": 22.924027,
+       "sys_s": 2.286302,
+       "cpu_s": 25.210328999999998,
+       "maxrss_bytes": 39845888.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 2.9929807920000258,
+       "user_s": 22.176008,
+       "sys_s": 2.217105,
+       "cpu_s": 24.393113,
+       "maxrss_bytes": 39485440.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 3.3292137079999975,
+       "user_s": 22.116947,
+       "sys_s": 2.349448,
+       "cpu_s": 24.466395,
+       "maxrss_bytes": 39632896.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 3.070547915999981,
+     "min_wall_s": 2.9929807920000258,
+     "max_wall_s": 3.3292137079999975,
+     "median_cpu_s": 24.466395,
+     "peak_rss_mb": 38.0
+    },
+    {
+     "name": "python stdlib",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_net.py $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 -o $TMP/bnet-bench-8di47xk8/p.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 41.220971417000015,
+       "user_s": 39.623121,
+       "sys_s": 1.370049,
+       "cpu_s": 40.99317,
+       "maxrss_bytes": 22626304.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 42.725313833,
+       "user_s": 39.410813,
+       "sys_s": 1.5859429999999999,
+       "cpu_s": 40.996756,
+       "maxrss_bytes": 22609920.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 40.152480665999974,
+       "user_s": 38.295617,
+       "sys_s": 1.467528,
+       "cpu_s": 39.763145,
+       "maxrss_bytes": 22593536.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 41.220971417000015,
+     "min_wall_s": 40.152480665999974,
+     "max_wall_s": 42.725313833,
+     "median_cpu_s": 40.99317,
+     "peak_rss_mb": 21.578125
+    }
+   ]
+  },
+  {
+   "case": "100000 files \u00d7 1,001 points (S11 resonance, -10 dB bandwidth, VSWR)",
+   "runs": 2,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-net",
+     "argv": "./blood-net $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 $DATA/net/s10 $DATA/net/s11 $DATA/net/s12 $DATA/net/s13 $DATA/net/s14 $DATA/net/s15 $DATA/net/s16 $DATA/net/s17 $DATA/net/s18 $DATA/net/s19 -o $TMP/bnet-bench-8di47xk8/b.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 1.9337423329999979,
+       "user_s": 7.841714,
+       "sys_s": 6.097654,
+       "cpu_s": 13.939368,
+       "maxrss_bytes": 69599232.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 2.083179292000068,
+       "user_s": 7.944603,
+       "sys_s": 5.984297,
+       "cpu_s": 13.928899999999999,
+       "maxrss_bytes": 69746688.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 2.008460812500033,
+     "min_wall_s": 1.9337423329999979,
+     "max_wall_s": 2.083179292000068,
+     "median_cpu_s": 13.934134,
+     "peak_rss_mb": 66.515625
+    },
+    {
+     "name": "blood-net (1 thread)",
+     "argv": "./blood-net $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 $DATA/net/s10 $DATA/net/s11 $DATA/net/s12 $DATA/net/s13 $DATA/net/s14 $DATA/net/s15 $DATA/net/s16 $DATA/net/s17 $DATA/net/s18 $DATA/net/s19 -o $TMP/bnet-bench-8di47xk8/b1.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 6.871301875000029,
+       "user_s": 5.020093,
+       "sys_s": 1.780149,
+       "cpu_s": 6.800242,
+       "maxrss_bytes": 65814528.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 6.900839584000096,
+       "user_s": 4.979269,
+       "sys_s": 1.793739,
+       "cpu_s": 6.773008000000001,
+       "maxrss_bytes": 65830912.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 6.886070729500062,
+     "min_wall_s": 6.871301875000029,
+     "max_wall_s": 6.900839584000096,
+     "median_cpu_s": 6.786625000000001,
+     "peak_rss_mb": 62.78125
+    },
+    {
+     "name": "numpy, 1 process",
+     "argv": "~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 ./benchmarks/competitors/np_net.py $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 $DATA/net/s10 $DATA/net/s11 $DATA/net/s12 $DATA/net/s13 $DATA/net/s14 $DATA/net/s15 $DATA/net/s16 $DATA/net/s17 $DATA/net/s18 $DATA/net/s19 -o $TMP/bnet-bench-8di47xk8/n1.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 30.447405582999977,
+       "user_s": 28.063745,
+       "sys_s": 2.180752,
+       "cpu_s": 30.244497000000003,
+       "maxrss_bytes": 51363840.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 30.61839958300004,
+       "user_s": 28.080523,
+       "sys_s": 2.244635,
+       "cpu_s": 30.325158,
+       "maxrss_bytes": 51380224.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 30.53290258300001,
+     "min_wall_s": 30.447405582999977,
+     "max_wall_s": 30.61839958300004,
+     "median_cpu_s": 30.2848275,
+     "peak_rss_mb": 49.0
+    },
+    {
+     "name": "numpy, 10 processes",
+     "argv": "~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 ./benchmarks/competitors/np_net.py $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 $DATA/net/s10 $DATA/net/s11 $DATA/net/s12 $DATA/net/s13 $DATA/net/s14 $DATA/net/s15 $DATA/net/s16 $DATA/net/s17 $DATA/net/s18 $DATA/net/s19 -o $TMP/bnet-bench-8di47xk8/n10.csv --jobs 10",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 6.212669458999983,
+       "user_s": 44.145709,
+       "sys_s": 4.433955,
+       "cpu_s": 48.579663999999994,
+       "maxrss_bytes": 51298304.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 6.34717729099998,
+       "user_s": 44.004779,
+       "sys_s": 4.51543,
+       "cpu_s": 48.520209,
+       "maxrss_bytes": 51789824.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 6.279923374999981,
+     "min_wall_s": 6.212669458999983,
+     "max_wall_s": 6.34717729099998,
+     "median_cpu_s": 48.5499365,
+     "peak_rss_mb": 49.390625
+    },
+    {
+     "name": "python stdlib",
+     "argv": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 ./benchmarks/competitors/py_net.py $DATA/net/s00 $DATA/net/s01 $DATA/net/s02 $DATA/net/s03 $DATA/net/s04 $DATA/net/s05 $DATA/net/s06 $DATA/net/s07 $DATA/net/s08 $DATA/net/s09 $DATA/net/s10 $DATA/net/s11 $DATA/net/s12 $DATA/net/s13 $DATA/net/s14 $DATA/net/s15 $DATA/net/s16 $DATA/net/s17 $DATA/net/s18 $DATA/net/s19 -o $TMP/bnet-bench-8di47xk8/p.csv",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 80.26296983400005,
+       "user_s": 76.499062,
+       "sys_s": 3.018009,
+       "cpu_s": 79.517071,
+       "maxrss_bytes": 34373632.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 97.847512542,
+       "user_s": 74.066253,
+       "sys_s": 4.27957,
+       "cpu_s": 78.345823,
+       "maxrss_bytes": 34390016.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 89.05524118800002,
+     "min_wall_s": 80.26296983400005,
+     "max_wall_s": 97.847512542,
+     "median_cpu_s": 78.93144699999999,
+     "peak_rss_mb": 32.796875
+    }
+   ]
+  }
+ ]
+}

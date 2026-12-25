@@ -1,0 +1,7 @@
+Package {
+    name: "blood-net"
+    version: "0.1.0"
+    entry: "bnet.main"
+    toolchain: "0.0.22"
+    ffi: Ffi {}
+}

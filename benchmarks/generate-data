@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Writes seeded synthetic one-port sweeps, like a batch of EM simulation results: 1,001 points
+each, a resonance dip at a random frequency between 20 and 40 GHz, and the three Touchstone
+formats (RI, MA, DB) in turn. Files go to DIR/s00 ... DIR/s19, 5,000 per folder.
+Usage: generate-data DIR [--files 100000] [--points 1001]"""
+import argparse
+import math
+import multiprocessing
+import os
+import random
+
+PER_DIR = 5000
+
+
+def write_dir(args):
+    root, d, count, points = args
+    path = os.path.join(root, f"s{d:02d}")
+    if os.path.isdir(path) and len(os.listdir(path)) == count:
+        return
+    os.makedirs(path, exist_ok=True)
+    r = random.Random(d)
+    for i in range(count):
+        fmt = ("RI", "MA", "DB")[i % 3]
+        f0 = r.uniform(22e9, 38e9)
+        depth = r.uniform(0.6, 0.995)
+        width = r.uniform(0.3e9, 3e9)
+        lines = [f"! synthetic sweep {d}-{i}", f"# GHz S {fmt} R 50"]
+        for k in range(points):
+            f = 20e9 + k * 20e9 / (points - 1)
+            mag = 1 - depth / (1 + ((f - f0) / width) ** 2) + r.uniform(-0.002, 0.002)
+            ang = math.degrees(math.atan2(f - f0, width)) - 90
+            if fmt == "RI":
+                a, b = mag * math.cos(math.radians(ang)), mag * math.sin(math.radians(ang))
+                lines.append(f"{f / 1e9:.6f} {a:.9f} {b:.9f}")
+            elif fmt == "MA":
+                lines.append(f"{f / 1e9:.6f} {mag:.9f} {ang:.6f}")
+            else:
+                lines.append(f"{f / 1e9:.6f} {20 * math.log10(mag):.6f} {ang:.6f}")
+        with open(os.path.join(path, f"sim{i:05d}.s1p"), "w") as fh:
+            fh.write("\n".join(lines) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("dir")
+    ap.add_argument("--files", type=int, default=100000)
+    ap.add_argument("--points", type=int, default=1001)
+    a = ap.parse_args()
+    dirs = (a.files + PER_DIR - 1) // PER_DIR
+    jobs = [(a.dir, d, min(PER_DIR, a.files - d * PER_DIR), a.points) for d in range(dirs)]
+    with multiprocessing.Pool(min(8, os.cpu_count() or 1)) as p:
+        p.map(write_dir, jobs)
+
+
+if __name__ == "__main__":
+    main()

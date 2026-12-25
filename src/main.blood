@@ -1,0 +1,349 @@
+/// `blood-net PATH... [--param Sij] [--band LO:HI] [--threshold T] [--csv | --json] [-o OUT]`:
+/// resonance, bandwidth and VSWR from Touchstone S-parameter files, one or thousands at a time.
+namespace bnet
+
+pub const USAGE: str = "usage: blood-net PATH... [--param Sij] [--band LO:HI] [--threshold T] [--csv | --json] [-o OUT]
+  PATH        a .sNp file or a folder (searched recursively for .sNp files)
+  --param     the parameter to analyze, default S11
+  --band      frequency band, e.g. 23GHz:33GHz, 900MHz:, :2.4e9 (Hz without a unit)
+  --threshold bandwidth level in dB, default -10dB
+  --csv/--json  one row per file (the default for several files); text for a single file
+  -o OUT      write to a file; .csv or .json picks the format
+"
+
+pub struct Cli {
+    pub paths: Vec<str>,
+    pub opts: Opts,
+    pub param: str,
+    pub format: str,
+    pub output: str,
+}
+
+@derive(Copy, Show)
+pub struct Usage { pub code: u8 }
+
+fn lower_str(s: str) -> str {
+    let b: [u8] = s
+    let out = std.bytes.Bytes.new()
+    for c in b { out.push_byte(if c >= 'A' && c <= 'Z' { c + 32 } else { c }) }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// `23GHz`, `900 MHz`, `2.4e9` (Hz), `10kHz`.
+pub fn parse_freq(s: str) -> f64 fails { Usage } {
+    let t = lower_str(s.trim())
+    let b: [u8] = t
+    let mult: f64 = 1.0
+    let cut = b.len()
+    if t.ends_with("ghz") { mult = 1000000000.0; cut -= 3 }
+    else if t.ends_with("mhz") { mult = 1000000.0; cut -= 3 }
+    else if t.ends_with("khz") { mult = 1000.0; cut -= 3 }
+    else if t.ends_with("hz") { cut -= 2 }
+    let n = std.text.from_utf8_lossy(b[0..cut]).trim()
+    let v = std.num.parse_f64(n) catch { std.Malformed { .. } => { fail Usage { code: 2 } } }
+    if v.is_nan() || v < 0.0 { fail Usage { code: 2 } }
+    v * mult
+}
+
+/// `-10dB`, `-10 db`, `-10`.
+pub fn parse_db(s: str) -> f64 fails { Usage } {
+    let t = lower_str(s.trim())
+    let b: [u8] = t
+    let cut = if t.ends_with("db") { b.len() - 2 } else { b.len() }
+    let v = std.num.parse_f64(std.text.from_utf8_lossy(b[0..cut]).trim()) catch { std.Malformed { .. } => { fail Usage { code: 2 } } }
+    if v.is_nan() { fail Usage { code: 2 } }
+    v
+}
+
+pub fn parse_cli(args: Vec<str>) -> Cli fails { Usage } {
+    let c = Cli { paths: Vec.new(), opts: Opts { pi: 0, pj: 0, lo: 0.0, hi: std.f64.INFINITY, thr: -10.0 }, param: "S11",
+                  format: "", output: "" }
+    let i: u64 = 0
+    while i < args.len() {
+        let a = args[i]
+        if a == "-h" || a == "--help" { fail Usage { code: 0 } }
+        else if a == "--csv" { c.format = "csv" }
+        else if a == "--json" { c.format = "json" }
+        else if a == "--param" || a == "--band" || a == "--threshold" || a == "-o" {
+            if i + 1 >= args.len() { fail Usage { code: 2 } }
+            let v = args[i + 1]
+            if a == "--param" {
+                let b: [u8] = v
+                if b.len() != 3 || (b[0] != 'S' && b[0] != 's') || b[1] < '1' || b[1] > '9' || b[2] < '1' || b[2] > '9' { fail Usage { code: 2 } }
+                c.opts.pi = (b[1] - '1').to_u64()
+                c.opts.pj = (b[2] - '1').to_u64()
+                c.param = "S${b[1] - '0'}${b[2] - '0'}"
+            } else if a == "--band" {
+                let vb: [u8] = v
+                let k = std.bytes.find_byte(vb, 0, vb.len(), ':')
+                if k >= vb.len() { fail Usage { code: 2 } }
+                let l = std.text.from_utf8_lossy(vb[0..k])
+                let h = std.text.from_utf8_lossy(vb[k + 1..vb.len()])
+                if !l.trim().is_empty() { c.opts.lo = parse_freq(l)? }
+                if !h.trim().is_empty() { c.opts.hi = parse_freq(h)? }
+                if c.opts.hi < c.opts.lo { fail Usage { code: 2 } }
+            } else if a == "--threshold" { c.opts.thr = parse_db(v)? }
+            else { c.output = v.clone() }
+            i += 1
+        } else if a.starts_with("-") && a.len() > 1 { fail Usage { code: 2 } }
+        else { c.paths.push(a.clone()) }
+        i += 1
+    }
+    if c.paths.len() == 0 { fail Usage { code: 2 } }
+    if c.format.is_empty() {
+        if c.output.ends_with(".json") { c.format = "json" } else if c.output.ends_with(".csv") { c.format = "csv" }
+    }
+    c
+}
+
+// ---- collecting files ----
+
+fn collect(path: str, mut out: Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let st = std.sys.Fs.stat(path)?
+    if st.kind != std.sys.FileKind.Dir {
+        out.push(path.clone())
+        return
+    }
+    for e in std.sys.Fs.list(path)? {
+        let child = std.path.join(path, e.name)
+        if e.kind == std.sys.FileKind.Dir { collect(child, mut out)? }
+        else if e.kind == std.sys.FileKind.File && ports_from_name(std.bytes.of_str(e.name)) > 0 { out.push(child) }
+    }
+}
+
+// ---- one file ----
+
+pub struct Row {
+    pub path: str,
+    pub ok: bool,
+    pub err: str,
+    pub rep: Report,
+}
+
+fn empty_report() -> Report {
+    Report { ports: 0, points: 0, band_points: 0, f_res: std.f64.NAN, min_db: std.f64.NAN, vswr: std.f64.NAN, edge: Edge.None,
+             f_lo: std.f64.NAN, f_hi: std.f64.NAN, bw: 0.0 }
+}
+
+fn read_all(path: str) -> Vec<u8> needs { std.os.Libc } fails { Bad } {
+    let fd = std.os.open(path, std.os.O_RDONLY, 0) catch { _ => { fail Bad { msg: "cannot open" } } }
+    let st = try fd.fstat()
+    let size = match st {
+        .Ok(s) => std.num.max(std.sys.stat_size(s), 0).to_u64(),
+        .Err(_) => {
+            std.os.close_quiet(move fd)
+            fail Bad { msg: "cannot stat" }
+        },
+    }
+    let buf: Vec<u8> = Vec.filled(size, 0u8)
+    let got: u64 = 0
+    while got < size {
+        let r = try fd.pread(mut buf[got..size], got)
+        match r {
+            .Ok(k) => {
+                if k == 0 { break }
+                got += k
+            },
+            .Err(_) => {
+                std.os.close_quiet(move fd)
+                fail Bad { msg: "read error" }
+            },
+        }
+    }
+    std.os.close_quiet(move fd)
+    buf.truncate(got)
+    buf
+}
+
+pub fn analyze_bytes(d: [u8], name: str, o: Opts) -> Report fails { Bad } {
+    let net = parse(d, ports_from_name(std.bytes.of_str(std.path.file_name(name) ?? name)))?
+    analyze(net, o)?
+}
+
+fn one(path: str, o: Opts) -> Row needs { std.os.Libc } {
+    let r = try {
+        let d = read_all(path)?
+        analyze_bytes(d, path, o)?
+    }
+    match r {
+        .Ok(rep) => Row { path: path.clone(), ok: true, err: "", rep },
+        .Err(Bad { msg }) => Row { path: path.clone(), ok: false, err: msg, rep: empty_report() },
+    }
+}
+
+pub struct Job {
+    pub paths: Vec<str>,
+    pub opts: Opts,
+}
+
+pub fn run_job(j: Job) -> Vec<Row> needs { std.os.Libc } {
+    let out: Vec<Row> = Vec.new()
+    for p in j.paths { out.push(one(p, j.opts)) }
+    out
+}
+
+// ---- output ----
+
+/// `x` rounded to `d` decimals, half away from zero.
+pub fn fixed(x: f64, d: u64) -> str {
+    if x.is_nan() { return "nan" }
+    if x.is_infinite() { return if x > 0.0 { "inf" } else { "-inf" } }
+    let scale: f64 = 1.0
+    for _ in 0..d { scale = scale * 10.0 }
+    let v = std.f64.round(x.abs() * scale)
+    let iv = v.to_i64()
+    let neg = x < 0.0 && iv > 0
+    let ip = iv / scale.to_i64()
+    let fp = iv % scale.to_i64()
+    let fs = "$fp"
+    let pad = std.bytes.Bytes.new()
+    let fb: [u8] = fs
+    for _ in fb.len()..d { pad.push_byte('0') }
+    let head = if neg { "-$ip" } else { "$ip" }
+    if d == 0 { head } else { "$head.${std.text.from_utf8_lossy(pad.view_of())}$fs" }
+}
+
+pub fn hz(f: f64) -> str {
+    let a = f.abs()
+    if a >= 1000000000.0 { "${fixed(f / 1000000000.0, 3)} GHz" }
+    else if a >= 1000000.0 { "${fixed(f / 1000000.0, 3)} MHz" }
+    else if a >= 1000.0 { "${fixed(f / 1000.0, 3)} kHz" }
+    else { "${fixed(f, 1)} Hz" }
+}
+
+fn num_or_empty(x: f64) -> str { if x.is_nan() { "" } else { "$x" } }
+
+fn push_json_num(mut out: std.bytes.Bytes, x: f64) {
+    if x.is_nan() || x.is_infinite() { out.push_str("null") } else { out.push_str("$x") }
+}
+
+fn push_csv_field(mut out: std.bytes.Bytes, s: str) {
+    let b: [u8] = s
+    let quote = std.bytes.find_byte(b, 0, b.len(), ',') < b.len() || std.bytes.find_byte(b, 0, b.len(), '"') < b.len() ||
+                std.bytes.find_byte(b, 0, b.len(), '\n') < b.len() || std.bytes.find_byte(b, 0, b.len(), '\r') < b.len()
+    if !quote {
+        out.push_str(s)
+        return
+    }
+    out.push_byte('"')
+    for c in b {
+        if c == '"' { out.push_byte('"') }
+        out.push_byte(c)
+    }
+    out.push_byte('"')
+}
+
+pub const CSV_HEADER: str = "file,ports,points,band_points,resonance_hz,min_db,vswr,f_low_hz,f_high_hz,bandwidth_hz,edge,error\n"
+
+pub fn push_csv(mut out: std.bytes.Bytes, r: Row) {
+    push_csv_field(mut out, r.path)
+    if r.ok {
+        let p = r.rep
+        out.push_str(",${p.ports},${p.points},${p.band_points},${p.f_res},${p.min_db},${num_or_empty(p.vswr)},${num_or_empty(p.f_lo)},${num_or_empty(p.f_hi)},${p.bw},${edge_name(p.edge)},\n")
+    } else {
+        out.push_str(",,,,,,,,,,,")
+        push_csv_field(mut out, r.err)
+        out.push_byte('\n')
+    }
+}
+
+pub fn push_json(mut out: std.bytes.Bytes, r: Row) {
+    out.push_str("{\"file\":")
+    std.json.push_str_with(mut out, r.path, std.json.PutStrOptions {})
+    if r.ok {
+        let p = r.rep
+        out.push_str(",\"ports\":${p.ports},\"points\":${p.points},\"band_points\":${p.band_points},\"resonance_hz\":")
+        push_json_num(mut out, p.f_res)
+        out.push_str(",\"min_db\":")
+        push_json_num(mut out, p.min_db)
+        out.push_str(",\"vswr\":")
+        push_json_num(mut out, p.vswr)
+        out.push_str(",\"f_low_hz\":")
+        push_json_num(mut out, p.f_lo)
+        out.push_str(",\"f_high_hz\":")
+        push_json_num(mut out, p.f_hi)
+        out.push_str(",\"bandwidth_hz\":")
+        push_json_num(mut out, p.bw)
+        out.push_str(",\"edge\":\"${edge_name(p.edge)}\"}")
+    } else {
+        out.push_str(",\"error\":")
+        std.json.push_str_with(mut out, r.err, std.json.PutStrOptions {})
+        out.push_byte('}')
+    }
+}
+
+pub fn push_text(mut out: std.bytes.Bytes, r: Row, c: Cli) {
+    let p = r.rep
+    out.push_str("file              ${r.path}\n")
+    out.push_str("ports, points     ${p.ports}, ${p.points} (${p.band_points} in band)\n")
+    out.push_str("resonance         ${hz(p.f_res)}\n")
+    out.push_str("minimum ${c.param}       ${fixed(p.min_db, 2)} dB\n")
+    if c.opts.pi == c.opts.pj {
+        out.push_str("return loss       ${fixed(0.0 - p.min_db, 2)} dB\n")
+        out.push_str("VSWR              ${fixed(p.vswr, 3)}\n")
+    }
+    let level = "at ${fixed(c.opts.thr, 1)} dB"
+    if p.edge == Edge.None {
+        out.push_str("bandwidth         none (${c.param} stays above ${fixed(c.opts.thr, 1)} dB)\n")
+    } else {
+        let note = if p.edge == Edge.Closed { "" } else { ", reaches the band edge: a lower bound" }
+        out.push_str("bandwidth         ${hz(p.bw)}  (${hz(p.f_lo)} to ${hz(p.f_hi)} $level$note)\n")
+        out.push_str("fractional bw     ${fixed(p.bw / p.f_res * 100.0, 2)} %\n")
+    }
+}
+
+// ---- main ----
+
+pub fn run(c: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.os.Libc, std.tasks.Tasks } fails { std.sys.IoError } {
+    let files: Vec<str> = Vec.new()
+    for p in c.paths { collect(p, mut files)? }
+    let jobs: Vec<Job> = Vec.new()
+    let cur: Vec<str> = Vec.new()
+    for f in files {
+        cur.push(f.clone())
+        if cur.len() == 32 { jobs.push(Job { paths: std.mem.replace(mut cur, Vec.new()), opts: c.opts }) }
+    }
+    if cur.len() > 0 { jobs.push(Job { paths: cur, opts: c.opts }) }
+    let results = std.tasks.par_map_dynamic(jobs, 1, run_job)
+    let text = c.format.is_empty() && files.len() == 1
+    let fmt = if c.format.is_empty() { "csv" } else { c.format.clone() }
+    let out = std.bytes.Bytes.new()
+    let failed: u64 = 0
+    let n: u64 = 0
+    if !text { if fmt == "csv" { out.push_str(CSV_HEADER) } else { out.push_byte('[') } }
+    for part in results {
+        for r in part {
+            if !r.ok { failed += 1 }
+            if text {
+                if r.ok { push_text(mut out, r, c) } else { std.sys.Stdio.eprintln("blood-net: ${r.path}: ${r.err}") }
+            } else if fmt == "csv" {
+                push_csv(mut out, r)
+            } else {
+                if n > 0 { out.push_str(",\n") }
+                push_json(mut out, r)
+            }
+            n += 1
+        }
+    }
+    if !text && fmt == "json" { out.push_str("]\n") }
+    if c.output.is_empty() { std.sys.Stdio.write_out(out)? } else { std.sys.Fs.write(c.output, out.into_vec())? }
+    if !text && failed > 0 { std.sys.Stdio.eprintln("blood-net: $failed of $n files could not be analyzed (see the error column)") }
+    if failed > 0 { 1 } else { 0 }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.os.Libc } {
+    let c = parse_cli(std.os.args()) catch {
+        Usage { code } => {
+            if code == 0 { std.sys.Stdio.write_out(USAGE) catch { std.sys.IoError { .. } => { return 2 } } } else { std.sys.Stdio.eprintln(USAGE.trim()) }
+            return code
+        },
+    }
+    try {
+        provide { std.tasks.PoolTasks } { run(c)? }
+    } catch {
+        std.sys.IoError { path, kind } => {
+            std.sys.Stdio.eprintln("blood-net: $path: $kind")
+            2
+        },
+    }
+}
