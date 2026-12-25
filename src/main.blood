@@ -1,8 +1,8 @@
-/// `blood-net PATH... [--param Sij] [--band LO:HI] [--threshold T] [--csv | --json] [-o OUT]`:
+/// `blood-touchstone PATH... [--param Sij] [--band LO:HI] [--threshold T] [--csv | --json] [-o OUT]`:
 /// resonance, bandwidth and VSWR from Touchstone S-parameter files, one or thousands at a time.
-namespace bnet
+namespace btouch
 
-pub const USAGE: str = "usage: blood-net PATH... [--param Sij] [--band LO:HI] [--threshold T] [--csv | --json] [-o OUT]
+pub const USAGE: str = "usage: blood-touchstone PATH... [--param Sij] [--band LO:HI] [--threshold T] [--csv | --json] [-o OUT]
   PATH        a .sNp file or a folder (searched recursively for .sNp files)
   --param     the parameter to analyze, default S11
   --band      frequency band, e.g. 23GHz:33GHz, 900MHz:, :2.4e9 (Hz without a unit)
@@ -315,7 +315,7 @@ pub fn run(c: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.os.Libc, std.tas
         for r in part {
             if !r.ok { failed += 1 }
             if text {
-                if r.ok { push_text(mut out, r, c) } else { std.sys.Stdio.eprintln("blood-net: ${r.path}: ${r.err}") }
+                if r.ok { push_text(mut out, r, c) } else { std.sys.Stdio.eprintln("blood-touchstone: ${r.path}: ${r.err}") }
             } else if fmt == "csv" {
                 push_csv(mut out, r)
             } else {
@@ -327,7 +327,7 @@ pub fn run(c: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.os.Libc, std.tas
     }
     if !text && fmt == "json" { out.push_str("]\n") }
     if c.output.is_empty() { std.sys.Stdio.write_out(out)? } else { std.sys.Fs.write(c.output, out.into_vec())? }
-    if !text && failed > 0 { std.sys.Stdio.eprintln("blood-net: $failed of $n files could not be analyzed (see the error column)") }
+    if !text && failed > 0 { std.sys.Stdio.eprintln("blood-touchstone: $failed of $n files could not be analyzed (see the error column)") }
     if failed > 0 { 1 } else { 0 }
 }
 
@@ -342,7 +342,7 @@ pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.os.Libc 
         provide { std.tasks.PoolTasks } { run(c)? }
     } catch {
         std.sys.IoError { path, kind } => {
-            std.sys.Stdio.eprintln("blood-net: $path: $kind")
+            std.sys.Stdio.eprintln("blood-touchstone: $path: $kind")
             2
         },
     }

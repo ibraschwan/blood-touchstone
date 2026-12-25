@@ -1,6 +1,6 @@
 /// A Touchstone reader for S-parameter files: version 1.x (`.s1p`, `.s2p`, ... `.sNp`) and
 /// version 2.0 with the full matrix format.
-namespace bnet
+namespace btouch
 
 @derive(Show)
 pub struct Bad { pub msg: str }

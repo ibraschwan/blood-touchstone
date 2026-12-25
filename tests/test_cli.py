@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Black-box tests for blood-net, independent of the Blood code (Python standard library only).
+"""Black-box tests for blood-touchstone, independent of the Blood code (Python standard library only).
 
 * A separate Touchstone reader and analysis, written from the Touchstone 1.1/2.0 specs, runs on
   random files: 1-4 ports, RI/MA/DB, Hz/kHz/MHz/GHz, comments, tabs, CRLF, continuation lines,
@@ -9,7 +9,7 @@
   point nearest f0 = 1/(2 pi sqrt(LC)), with S11 = (R - 50)/(R + 50) and VSWR = 50/R there.
 * Bands, thresholds and open band edges; JSON and text output; malformed files and exit codes.
 
-Usage: python3 tests/test_cli.py [./blood-net]
+Usage: python3 tests/test_cli.py [./blood-touchstone]
 """
 import cmath
 import csv
@@ -23,7 +23,7 @@ import subprocess
 import sys
 import tempfile
 
-BIN = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "blood-net"))
+BIN = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "blood-touchstone"))
 failures = 0
 checks = 0
 
@@ -276,7 +276,7 @@ def compare(row, want, what):
 
 
 def main():
-    tmp = tempfile.mkdtemp(prefix="blood-net-test-")
+    tmp = tempfile.mkdtemp(prefix="blood-touchstone-test-")
     r = random.Random(20261225)
     # 1. random files against the reference, in one batch (parallel) and one by one
     d = os.path.join(tmp, "batch")

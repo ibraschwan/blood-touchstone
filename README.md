@@ -1,4 +1,4 @@
-# blood-net
+# blood-touchstone
 
 Batch analysis of Touchstone (`.sNp`) files for RF and antenna work, written in
 [Blood](https://github.com/anomalyco/blood). For each file it finds the resonance (the deepest
@@ -6,7 +6,7 @@ point of |Sij| in dB), the bandwidth below a threshold such as -10 dB, and the V
 whole folders of simulation or VNA results on every core and writes a CSV or JSON table.
 
 ```console
-$ blood-net antenna.s1p
+$ blood-touchstone antenna.s1p
 file              antenna.s1p
 ports, points     1, 1001 (1001 in band)
 resonance         28.416 GHz
@@ -16,19 +16,17 @@ VSWR              1.064
 bandwidth         4.268 GHz  (26.366 GHz to 30.634 GHz at -10.0 dB)
 fractional bw     15.02 %
 
-$ blood-net results/ --band 23GHz:33GHz -o summary.csv
+$ blood-touchstone results/ --band 23GHz:33GHz -o summary.csv
 ```
 
 Status: **MVP, pre-alpha** (like Blood itself). Built and tested with Blood 0.0.22 on macOS arm64.
-The name needs to change before this is published: another public Blood project (an HTTP and MCP
-library) is already called blood-net. See [../AWESOME-BLOOD-ENTRIES.md](../AWESOME-BLOOD-ENTRIES.md).
 
 ## Build
 
 ```sh
 blood test                               # unit tests (Blood)
-blood build bnet.main -o blood-net       # release binary
-python3 tests/test_cli.py ./blood-net    # black-box tests (Python standard library only)
+blood build btouch.main -o blood-touchstone    # release binary
+python3 tests/test_cli.py ./blood-touchstone # black-box tests (Python standard library only)
 ```
 
 `BLOOD_THREADS=N` sets the number of worker threads (default: all cores).
@@ -36,7 +34,7 @@ python3 tests/test_cli.py ./blood-net    # black-box tests (Python standard libr
 ## Usage
 
 ```
-blood-net PATH... [--param Sij] [--band LO:HI] [--threshold T] [--csv | --json] [-o OUT]
+blood-touchstone PATH... [--param Sij] [--band LO:HI] [--threshold T] [--csv | --json] [-o OUT]
   PATH        a .sNp file or a folder (searched recursively for .sNp files)
   --param     the parameter to analyze, default S11
   --band      frequency band, e.g. 23GHz:33GHz, 900MHz:, :2.4e9 (Hz without a unit)
@@ -103,7 +101,7 @@ and `run-examples.sh`, whose output is in `output.txt`.
 `benchmarks/run` writes 100,000 one-port files (1,001 points each, a dip at a random frequency
 between 20 and 40 GHz, a third each in RI, MA and DB; 3.3 GB) and times every tool on the
 first 5,000, 50,000 and all 100,000. Each tool writes the same CSV, and the CSVs were compared
-row by row with blood-net's: all equal, numbers to a relative 1e-9.
+row by row with blood-touchstone's: all equal, numbers to a relative 1e-9.
 
 The contenders:
 
@@ -116,22 +114,22 @@ The contenders:
 
 Results from one run on 2026-12-25 (Apple M5, 10 cores, macOS; files in the page cache):
 
-| files | blood-net | blood-net, 1 thread | NumPy, 1 process | NumPy, 10 processes | Python |
+| files | blood-touchstone | blood-touchstone, 1 thread | NumPy, 1 process | NumPy, 10 processes | Python |
 |---:|---:|---:|---:|---:|---:|
 | 5,000 | **101 ms** | 356 ms | 1.67 s | 497 ms | 4.22 s |
 | 50,000 | **1.02 s** | 3.52 s | 16.1 s | 3.07 s | 41.2 s |
 | 100,000 | **2.01 s** | 6.89 s | 30.5 s | 6.28 s | 89.1 s |
 
-* blood-net on all cores was the fastest here: 3.0–4.9× faster than NumPy on 10 processes,
+* blood-touchstone on all cores was the fastest here: 3.0–4.9× faster than NumPy on 10 processes,
   15–17× faster than NumPy on one process, and 40–44× faster than plain Python.
-* On one thread, blood-net was 4.4–4.7× faster than NumPy on one process. NumPy on 10 processes
-  was a little faster than single-threaded blood-net at 50,000 and 100,000 files (3.07 s vs
+* On one thread, blood-touchstone was 4.4–4.7× faster than NumPy on one process. NumPy on 10 processes
+  was a little faster than single-threaded blood-touchstone at 50,000 and 100,000 files (3.07 s vs
   3.52 s, 6.28 s vs 6.89 s).
-* Peak memory was 8.6 MB at 5,000 files and 66.5 MB at 100,000, where blood-net keeps every
+* Peak memory was 8.6 MB at 5,000 files and 66.5 MB at 100,000, where blood-touchstone keeps every
   result row until the end to write them in order. The NumPy multiprocess figure (49 MB) is
   the largest single process, not the sum over workers.
 * The machine is shared and was busy: the load average was 5–7 during the run, and I was
-  building other projects at the same time. The 50,000-file blood-net run had one 1.74 s
+  building other projects at the same time. The 50,000-file blood-touchstone run had one 1.74 s
   outlier. Treat the numbers as indicative: run `benchmarks/run` again on a quiet machine for
   your own. Every sample and the environment are in
   [benchmarks/results/](benchmarks/results/).

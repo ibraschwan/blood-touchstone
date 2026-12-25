@@ -20,7 +20,7 @@ def collect(paths):
 
 
 def edges(freqs, v, r, thr):
-    """Bandwidth edges around index r, as blood-net defines them (lists or arrays)."""
+    """Bandwidth edges around index r, as blood-touchstone defines them (lists or arrays)."""
     n = len(freqs)
     if v[r] > thr:
         return None, None, 0.0, "none"

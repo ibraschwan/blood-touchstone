@@ -1,5 +1,5 @@
 /// Resonance, bandwidth and VSWR of one reflection (or transmission) parameter.
-namespace bnet
+namespace btouch
 
 @derive(Copy)
 pub struct Opts {

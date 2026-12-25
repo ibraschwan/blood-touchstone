@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""blood-net benchmark: resonance, -10 dB bandwidth and VSWR for 5,000, 50,000 and 100,000
+"""blood-touchstone benchmark: resonance, -10 dB bandwidth and VSWR for 5,000, 50,000 and 100,000
 one-port Touchstone files (1,001 points each), written as one CSV.
 
 Usage: benchmarks/run [--data DIR] [--numpy-python PATH] [--runs 10] [--runs-large 3] [--runs-huge 2]
-Needs: ./blood-net, python3, and a Python with NumPy for the NumPy contenders (by default the one
+Needs: ./blood-touchstone, python3, and a Python with NumPy for the NumPy contenders (by default the one
 in the Codex runtime, if present). scikit-rf isn't installed, so it isn't measured.
-Checked: every CSV has the same rows as blood-net's, numbers equal to a relative 1e-9.
+Checked: every CSV has the same rows as blood-touchstone's, numbers equal to a relative 1e-9.
 """
 import argparse
 import csv
@@ -58,18 +58,18 @@ def main():
     ap.add_argument("--timeout", type=float, default=900)
     a = ap.parse_args()
     subprocess.run([sys.executable, os.path.join(HERE, "generate-data"), a.data], check=True)
-    bn = os.path.join(ROOT, "blood-net")
+    bn = os.path.join(ROOT, "blood-touchstone")
     comp = os.path.join(HERE, "competitors")
     have_np = os.path.exists(a.numpy_python) and subprocess.run([a.numpy_python, "-c", "import numpy"]).returncode == 0
-    tmp = tempfile.mkdtemp(prefix="bnet-bench-")
+    tmp = tempfile.mkdtemp(prefix="btouch-bench-")
     o = lambda n: os.path.join(tmp, n)  # noqa: E731
     cases = []
     for files, runs in ((5000, a.runs), (50000, a.runs_large), (100000, a.runs_huge)):
         dirs = [os.path.join(a.data, f"s{d:02d}") for d in range(files // 5000)]
         k = str(files)
         cmds = [
-            bl.Cmd("blood-net", [bn] + dirs + ["-o", o("b.csv")], check=same_rows(o("b.csv"), k), timeout_s=a.timeout),
-            bl.Cmd("blood-net (1 thread)", [bn] + dirs + ["-o", o("b1.csv")], env={"BLOOD_THREADS": "1"},
+            bl.Cmd("blood-touchstone", [bn] + dirs + ["-o", o("b.csv")], check=same_rows(o("b.csv"), k), timeout_s=a.timeout),
+            bl.Cmd("blood-touchstone (1 thread)", [bn] + dirs + ["-o", o("b1.csv")], env={"BLOOD_THREADS": "1"},
                    check=same_rows(o("b1.csv"), k), timeout_s=a.timeout),
         ]
         if have_np:
@@ -83,9 +83,9 @@ def main():
     extra = {"numpy": [a.numpy_python, "-c", "import numpy, sys; print('numpy', numpy.__version__, 'python', sys.version.split()[0])"]} if have_np else {}
     env = bl.environment(extra)
     pre = ("Every tool reads the same one-port Touchstone files (a third each in RI, MA and DB) from the page cache and "
-           "writes one CSV row per file. Every CSV had the same rows as blood-net's, numbers equal to a relative 1e-9. "
+           "writes one CSV row per file. Every CSV had the same rows as blood-touchstone's, numbers equal to a relative 1e-9. "
            "scikit-rf isn't installed and wasn't measured.\n")
-    bl.write_results(os.path.join(HERE, "results"), "blood-net", env, cases, pre)
+    bl.write_results(os.path.join(HERE, "results"), "blood-touchstone", env, cases, pre)
     print("\nwrote benchmarks/results/latest.md")
 
 
