@@ -166,7 +166,8 @@ def error_line(stderr: str) -> str:
     lines = [l.strip() for l in stderr.splitlines() if l.strip()]
     if not lines:
         return "(no message)"
-    pick = next((l for l in lines if "Error" in l or "error" in l), lines[-1])
+    named = re.compile(r"Error|error|^E[A-Z]{2,}\b")  # an exception, or an errno name like ENOMEM
+    pick = next((l for l in lines if named.search(l)), lines[-1])
     return pick.replace("|", "/")[:200]
 
 
